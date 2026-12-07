@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ filename.rsplit('/', 1)[-1] }} — Semnet</title>
+    <link
+      rel="icon"
+      href="{{ url_for('static', filename='semnet_logo.png') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="{{ url_for('home') }}">
+          <img
+            class="brand-logo"
+            src="{{ url_for('static', filename='semnet_logo.png') }}"
+            alt="Logo"
+          />
+        </a>
+
+        <div class="header-actions">
+          <button id="themeToggle" class="btn theme-btn" type="button">
+            Dark
+          </button>
+          <a
+            class="btn"
+            href="{{ url_for('home', subpath=parent_path) if parent_path else url_for('home') }}"
+          >Back to files</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="watch-shell">
+      <div class="video-frame">
+        <video
+          src="{{ url_for('serve_file', filename=filename) }}"
+          controls
+          playsinline
+          preload="metadata"
+        >
+          Your browser cannot play this video format.
+        </video>
+      </div>
+
+      <div class="watch-meta-bar">
+        <div>
+          <h1 class="watch-title">{{ filename.rsplit('/', 1)[-1] }}</h1>
+          <div class="watch-sub">/shared/{{ filename }}</div>
+        </div>
+
+        <a
+          class="btn btn-primary"
+          href="{{ url_for('serve_file', filename=filename, download=1) }}"
+        >
+          Download video
+        </a>
+      </div>
+    </main>
+  </body>
+</html>

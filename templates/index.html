@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Semnet — Local Files</title>
+    <link
+      rel="icon"
+      href="{{ url_for('static', filename='semnet_logo.png') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-link" href="{{ url_for('home') }}">
+          <img
+            class="brand-logo"
+            src="{{ url_for('static', filename='semnet_logo.png') }}"
+            alt="Logo"
+          />
+        </a>
+        <div class="header-actions">
+          <input
+            id="searchInput"
+            class="input nav-search"
+            type="search"
+            placeholder="Search files..."
+            autocomplete="off"
+          />
+          <button id="themeToggle" class="btn theme-btn" type="button">
+            Dark
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="location-bar" aria-label="Folder location">
+      <div class="location-inner">
+        <div class="breadcrumbs">
+          {% for crumb in breadcrumbs %}
+            {% if not loop.last %}
+              <a
+                class="crumb-link"
+                href="{{ url_for('home', subpath=crumb.path) if crumb.path else url_for('home') }}"
+              >{{ crumb.name }}</a>
+              <span>/</span>
+            {% else %}
+              <span>{{ crumb.name }}</span>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </nav>
+
+    {% if folders or photos or videos or files %}
+    <nav id="jumpBar" class="jump-bar" aria-label="Jump to section">
+      <div class="jump-inner">
+        {% if folders %}
+        <a class="jump-pill" href="#sec-folders" data-jump="sec-folders">
+          Folders <span class="jump-count" data-jump-count>{{ folders|length }}</span>
+        </a>
+        {% endif %}
+        {% if photos %}
+        <a class="jump-pill" href="#sec-photos" data-jump="sec-photos">
+          Photos <span class="jump-count" data-jump-count>{{ photos|length }}</span>
+        </a>
+        {% endif %}
+        {% if videos %}
+        <a class="jump-pill" href="#sec-videos" data-jump="sec-videos">
+          Videos <span class="jump-count" data-jump-count>{{ videos|length }}</span>
+        </a>
+        {% endif %}
+        {% if files %}
+        <a class="jump-pill" href="#sec-files" data-jump="sec-files">
+          Files <span class="jump-count" data-jump-count>{{ files|length }}</span>
+        </a>
+        {% endif %}
+      </div>
+    </nav>
+    {% endif %}
+
+    <main class="container">
+      {% if folders %}
+      <section id="sec-folders" class="section-block" data-section data-label="folders" data-limit="8">
+        <div class="section-head">
+          <span class="mono-label">Folders</span>
+          <span class="mono-label" data-count>{{ folders|length }} folders</span>
+        </div>
+        <div class="folder-grid">
+          {% for folder in folders %}
+          <a
+            class="folder-card filter-item"
+            href="{{ url_for('home', subpath=folder.rel_path) }}"
+            data-name="{{ folder.name|lower }}"
+          >
+            <div class="folder-left">
+              <svg class="folder-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+              </svg>
+              <div>
+                <div class="folder-name">{{ folder.name }}</div>
+                <div class="mono-label">{{ folder.count }} items</div>
+              </div>
+            </div>
+            <span>&rarr;</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% if folders|length > 8 %}
+        <div class="show-more-bar" data-more-bar>
+          <button class="btn btn-primary" type="button" data-toggle-all>
+            Show all {{ folders|length }} folders
+          </button>
+          <span class="mono-label" data-hint>Showing 8 of {{ folders|length }}</span>
+        </div>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      {% if photos %}
+      <section id="sec-photos" class="section-block" data-section data-label="photos" data-limit="8">
+        <div class="section-head">
+          <span class="mono-label">Photos</span>
+          <span class="mono-label" data-count>{{ photos|length }} items</span>
+        </div>
+        <div class="photo-grid">
+          {% for photo in photos %}
+          <div class="photo-card filter-item" data-name="{{ photo.name|lower }}">
+            <a class="photo-thumb" href="{{ url_for('serve_file', filename=photo.rel_path) }}">
+              <img
+                src="{{ url_for('serve_file', filename=photo.rel_path) }}"
+                alt="{{ photo.name }}"
+                loading="lazy"
+              />
+            </a>
+            <div class="photo-body">
+              <div>
+                <div class="card-title">{{ photo.name }}</div>
+                <div class="mono-label">{{ photo.ext }} &middot; {{ photo.size }}</div>
+              </div>
+              <div class="card-actions">
+                <a class="btn" href="{{ url_for('serve_file', filename=photo.rel_path) }}">View</a>
+                <a class="btn" href="{{ url_for('serve_file', filename=photo.rel_path, download=1) }}">Download</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% if photos|length > 8 %}
+        <div class="show-more-bar" data-more-bar>
+          <button class="btn btn-primary" type="button" data-toggle-all>
+            Show all {{ photos|length }} photos
+          </button>
+          <span class="mono-label" data-hint>Showing 8 of {{ photos|length }}</span>
+        </div>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      {% if videos %}
+      <section id="sec-videos" class="section-block" data-section data-label="videos" data-limit="8">
+        <div class="section-head">
+          <span class="mono-label">Videos</span>
+          <span class="mono-label" data-count>{{ videos|length }} items</span>
+        </div>
+        <div class="gallery-grid">
+          {% for video in videos %}
+          <div class="video-card filter-item" data-name="{{ video.name|lower }}">
+            <a class="video-thumb" href="{{ url_for('watch', filename=video.rel_path) }}">
+              <div class="play-circle">&#9654;</div>
+              <span class="type-badge">{{ video.ext }}</span>
+            </a>
+            <div class="video-body">
+              <div>
+                <div class="card-title">{{ video.name }}</div>
+                <div class="mono-label">{{ video.ext }} &middot; {{ video.size }}</div>
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-primary" href="{{ url_for('watch', filename=video.rel_path) }}">Watch now</a>
+                <a class="btn" href="{{ url_for('serve_file', filename=video.rel_path, download=1) }}">Download</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% if videos|length > 8 %}
+        <div class="show-more-bar" data-more-bar>
+          <button class="btn btn-primary" type="button" data-toggle-all>
+            Show all {{ videos|length }} videos
+          </button>
+          <span class="mono-label" data-hint>Showing 8 of {{ videos|length }}</span>
+        </div>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      {% if files %}
+      <section id="sec-files" class="section-block" data-section data-label="files" data-limit="8">
+        <div class="section-head">
+          <span class="mono-label">Files</span>
+          <span class="mono-label" data-count>{{ files|length }} items</span>
+        </div>
+        <ul class="file-list">
+          {% for file in files %}
+          <li class="file-row filter-item" data-name="{{ file.name|lower }}">
+            <span class="mono-label">{{ file.ext }}</span>
+            <a class="file-name" href="{{ url_for('serve_file', filename=file.rel_path) }}">{{ file.name }}</a>
+            <span class="mono-label">{{ file.size }}</span>
+            <div class="card-actions">
+              <a class="btn" href="{{ url_for('serve_file', filename=file.rel_path) }}">Open</a>
+              <a class="btn" href="{{ url_for('serve_file', filename=file.rel_path, download=1) }}">Download</a>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if files|length > 8 %}
+        <div class="show-more-bar" data-more-bar>
+          <button class="btn btn-primary" type="button" data-toggle-all>
+            Show all {{ files|length }} files
+          </button>
+          <span class="mono-label" data-hint>Showing 8 of {{ files|length }}</span>
+        </div>
+        {% endif %}
+      </section>
+      {% endif %}
+
+      {% if not folders and not photos and not videos and not files %}
+      <p class="empty-note">
+        This folder is empty. Place folders, photos, videos, or files inside
+        <code>semnet/shared</code> on your PC and reload this page.
+      </p>
+      {% endif %}
+
+      <p id="noResults" class="empty-note hidden">
+        No folders or files match your search.
+      </p>
+    </main>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
