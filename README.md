@@ -20,3 +20,10 @@ A lightweight Python + Flask web app to browse folders, view photos, stream vide
    ```
 3. Put files or folders inside the `shared/` folder.
 4. Open on your PC at `http://localhost:8000` or on your phone using your PC's local IP (for example `http://192.168.x.x:8000`).
+
+## Future Goals
+- **Phone-to-PC Upload**: Upload photos, videos, and files from your phone directly into `shared/`.
+- **QR Code Connect**: Show a QR code when the server starts so your phone can scan and open it right away.
+- **Download Folder as ZIP**: One-click download for an entire folder.
+- **Optional PIN Lock**: Simple password protection when using shared Wi-Fi.
+
